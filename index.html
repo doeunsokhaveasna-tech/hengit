@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងស្តុកទំនិញ - Inventory System</title>
+    <!-- ភ្ជាប់ Font ភាសាខ្មែរពី Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--primary);
+        }
+
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .stat-card.green { border-left-color: var(--success); }
+        .stat-card.orange { border-left-color: var(--warning); }
+        .stat-card.red { border-left-color: var(--danger); }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Form Section */
+        .card-box {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-box h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+
+        .btn-plus { background: #dcfce7; color: #166534; }
+        .btn-plus:hover { background: #bbf7d0; }
+
+        .btn-minus { background: #fee2e2; color: #991b1b; }
+        .btn-minus:hover { background: #fecaca; }
+
+        .btn-edit { background: #e0f2fe; color: #075985; }
+        .btn-edit:hover { background: #bae6fd; }
+
+        .btn-delete { background: #f1f5f9; color: #dc2626; }
+        .btn-delete:hover { background: #fee2e2; }
+
+        /* Search & Filter */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-ok { background: #dcfce7; color: #166534; }
+        .badge-low { background: #fef3c7; color: #92400e; }
+        .badge-out { background: #fee2e2; color: #991b1b; }
+
+        .stock-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stock-num {
+            font-weight: 700;
+            min-width: 30px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📦 ប្រព័ន្ធគ្រប់គ្រងស្តុកទំនិញក្នុងហាង</h1>
+        <button class="btn-success" onclick="exportCSV()">📥 ទាញយកជា Excel (CSV)</button>
+    </header>
+
+    <!-- ផ្ទាំងសង្ខេបទិន្នន័យ -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>មុខទំនិញសរុប</h3>
+            <div class="value" id="totalItems">0 មុខ</div>
+        </div>
+        <div class="stat-card green">
+            <h3>ចំនួនស្តុកសរុប</h3>
+            <div class="value" id="totalStock">0</div>
+        </div>
+        <div class="stat-card orange">
+            <h3>តម្លៃស្តុកសរុប ($)</h3>
+            <div class="value" id="totalValue">$0.00</div>
+        </div>
+        <div class="stat-card red">
+            <h3>ទំនិញជិតអស់ / អស់ស្តុក</h3>
+            <div class="value" id="lowStockCount">0 មុខ</div>
+        </div>
+    </div>
+
+    <!-- ទម្រង់បញ្ចូល ឬ កែប្រែទំនិញ -->
+    <div class="card-box">
+        <h2 id="formTitle">➕ បន្ថែមទំនិញថ្មីចូលស្តុក</h2>
+        <form id="productForm" class="form-grid">
+            <input type="hidden" id="editIndex" value="-1">
+            <div class="form-group">
+                <label>ឈ្មោះទំនិញ *</label>
+                <input type="text" id="pName" placeholder="ឧ. កាហ្វេទឹកដោះគោ" required>
+            </div>
+            <div class="form-group">
+                <label>ប្រភេទទំនិញ</label>
+                <input type="text" id="pCategory" placeholder="ឧ. ភេសជ្ជៈ">
+            </div>
+            <div class="form-group">
+                <label>តម្លៃក្នុងមួយឯកតា ($) *</label>
+                <input type="number" id="pPrice" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+                <label>ចំនួនក្នុងស្តុក *</label>
+                <input type="number" id="pQty" min="0" placeholder="0" required>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn-primary" id="submitBtn" style="width: 100%;">រក្សាទុកទំនិញ</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- តារាងបង្ហាញបញ្ជីស្តុក -->
+    <div class="card-box">
+        <div class="toolbar">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 ស្វែងរកតាមឈ្មោះ ឬ ប្រភេទទំនិញ..." onkeyup="renderTable()">
+            <select id="filterStatus" onchange="renderTable()" style="padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                <option value="all">បង្ហាញទាំងអស់</option>
+                <option value="low">ទំនិញជិតអស់ស្តុក (≤ 5)</option>
+                <option value="out">ទំនិញអស់ពីស្តុក (0)</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ល.រ</th>
+                        <th>ឈ្មោះទំនិញ</th>
+                        <th>ប្រភេទ</th>
+                        <th>តម្លៃរាយ</th>
+                        <th>ចំនួនស្តុក (កែប្រែរហ័ស)</th>
+                        <th>តម្លៃសរុប</th>
+                        <th>ស្ថានភាព</th>
+                        <th>សកម្មភាព</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryBody">
+                    <!-- ទិន្នន័យនឹងបង្ហាញនៅទីនេះដោយ JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ទាញទិន្នន័យពី LocalStorage ឬបង្កើតទិន្នន័យគំរូដំបូង
+    let inventory = JSON.parse(localStorage.getItem('myShopInventory')) || [
+        { name: 'ទឹកបរិសុទ្ធ 500ml', category: 'ភេសជ្ជៈ', price: 0.50, qty: 24 },
+        { name: 'មីកំប៉ុង', category: 'អាហារសម្រន់', price: 1.00, qty: 4 },
+        { name: 'សាប៊ូកក់សក់', category: 'របស់ប្រើប្រាស់', price: 3.50, qty: 0 }
+    ];
+
+    const form = document.getElementById('productForm');
+    const editIndexInput = document.getElementById('editIndex');
+
+    // រក្សាទុកទិន្នន័យចូល Browser
+    function saveData() {
+        localStorage.setItem('myShopInventory', JSON.stringify(inventory));
+        renderTable();
+    }
+
+    // បន្ថែម ឬ កែប្រែទំនិញតាមរយៈ Form
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('pName').value.trim();
+        const category = document.getElementById('pCategory').value.trim() || 'ទូទៅ';
+        const price = parseFloat(document.getElementById('pPrice').value);
+        const qty = parseInt(document.getElementById('pQty').value);
+        const editIndex = parseInt(editIndexInput.value);
+
+        if (editIndex === -1) {
+            // បន្ថែមថ្មី
+            inventory.push({ name, category, price, qty });
+        } else {
+            // កែប្រែទិន្នន័យចាស់
+            inventory[editIndex] = { name, category, price, qty };
+            editIndexInput.value = -1;
+            document.getElementById('formTitle').innerText = '➕ បន្ថែមទំនិញថ្មីចូលស្តុក';
+            document.getElementById('submitBtn').innerText = 'រក្សាទុកទំនិញ';
+        }
+
+        form.reset();
+        saveData();
+    });
+
+    // បង្កើន ឬ បន្ថយចំនួនស្តុកភ្លាមៗ (+1 / -1)
+    function updateQty(index, change) {
+        if (inventory[index].qty + change >= 0) {
+            inventory[index].qty += change;
+            saveData();
+        }
+    }
+
+    // ទាញទិន្នន័យមកដាក់ក្នុង Form ដើម្បីកែប្រែ
+    function editProduct(index) {
+        const item = inventory[index];
+        document.getElementById('pName').value = item.name;
+        document.getElementById('pCategory').value = item.category;
+        document.getElementById('pPrice').value = item.price;
+        document.getElementById('pQty').value = item.qty;
+        
+        editIndexInput.value = index;
+        document.getElementById('formTitle').innerText = '✏️ កំពុងកែប្រែទំនិញ៖ ' + item.name;
+        document.getElementById('submitBtn').innerText = 'ធ្វើបច្ចុប្បន្នភាព';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // លុបទំនិញចេញពីបញ្ជី
+    function deleteProduct(index) {
+        if (confirm(`តើអ្នកពិតជាចង់លុប "${inventory[index].name}" មែនទេ?`)) {
+            inventory.splice(index, 1);
+            saveData();
+        }
+    }
+
+    // បង្ហាញទិន្នន័យក្នុងតារាង និងគណនា Dashboard
+    function renderTable() {
+        const tbody = document.getElementById('inventoryBody');
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const filter = document.getElementById('filterStatus').value;
+
+        tbody.innerHTML = '';
+
+        let totalItems = inventory.length;
+        let totalStock = 0;
+        let totalValue = 0;
+        let lowStockCount = 0;
+
+        inventory.forEach((item, index) => {
+            totalStock += item.qty;
+            totalValue += item.price * item.qty;
+            if (item.qty <= 5) lowStockCount++;
+
+            // លក្ខខណ្ឌស្វែងរក និង Filter
+            const matchesSearch = item.name.toLowerCase().includes(search) || item.category.toLowerCase().includes(search);
+            const matchesFilter = 
+                filter === 'all' || 
+                (filter === 'low' && item.qty > 0 && item.qty <= 5) ||
+                (filter === 'out' && item.qty === 0);
+
+            if (matchesSearch && matchesFilter) {
+                let statusBadge = '<span class="badge badge-ok">មានក្នុងស្តុក</span>';
+                if (item.qty === 0) {
+                    statusBadge = '<span class="badge badge-out">អស់ស្តុក</span>';
+                } else if (item.qty <= 5) {
+                    statusBadge = '<span class="badge badge-low">ជិតអស់ស្តុក</span>';
+                }
+
+                const row = `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${item.name}</strong></td>
+                        <td>${item.category}</td>
+                        <td>$${item.price.toFixed(2)}</td>
+                        <td>
+                            <div class="stock-controls">
+                                <button class="btn-sm btn-minus" onclick="updateQty(${index}, -1)">-1</button>
+                                <span class="stock-num">${item.qty}</span>
+                                <button class="btn-sm btn-plus" onclick="updateQty(${index}, 1)">+1</button>
+                            </div>
+                        </td>
+                        <td>$${(item.price * item.qty).toFixed(2)}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn-sm btn-edit" onclick="editProduct(${index})">កែប្រែ</button>
+                            <button class="btn-sm btn-delete" onclick="deleteProduct(${index})">លុប</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            }
+        });
+
+        // Update Dashboard Cards
+        document.getElementById('totalItems').innerText = `${totalItems} មុខ`;
+        document.getElementById('totalStock').innerText = totalStock;
+        document.getElementById('totalValue').innerText = `$${totalValue.toFixed(2)}`;
+        document.getElementById('lowStockCount').innerText = `${lowStockCount} មុខ`;
+    }
+
+    // នាំចេញទិន្នន័យជា File CSV (បើកក្នុង Excel)
+    function exportCSV() {
+        let csvContent = "\uFEFFល.រ,ឈ្មោះទំនិញ,ប្រភេទ,តម្លៃរាយ ($),ចំនួនស្តុក,តម្លៃសរុប ($)\n";
+        inventory.forEach((item, index) => {
+            csvContent += `${index + 1},"${item.name}","${item.category}",${item.price},${item.qty},${(item.price * item.qty).toFixed(2)}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "របាយការណ៍ស្តុកទំនិញ.csv";
+        link.click();
+    }
+
+    // ដំណើរការបង្ហាញទិន្នន័យពេលបើក Page ដំបូង
+    renderTable();
+</script>
+
+</body>
+</html>
